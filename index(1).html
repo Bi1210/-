@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>掠夺系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 动态光晕层 -->
+    <div class="ambient-glow-layer">
+        <div class="glow g1"></div>
+        <div class="glow g2"></div>
+        <div class="glow g3"></div>
+    </div>
+    <div class="ambient"></div>
+
+    <!-- ===== 启动界面 ===== -->
+    <div class="splash" id="splash">
+        <div class="badge">✦</div>
+        <div class="title">掠夺 <span class="g">系统</span></div>
+        <div class="sub">掠 夺</div>
+        <div class="input-area">
+            <input type="text" id="worldNameInput" placeholder="输入你的世界名..." maxlength="20" value="无耻之徒" />
+        </div>
+        <div class="role-preview" id="rolePreview">💡 输入世界名，AI 将为你生成角色</div>
+        <div style="display:flex; gap:6px; width:100%; max-width:320px; margin:0 auto;">
+            <button class="start-btn" id="startBtn" style="flex:1; max-width:none;">✦ 穿书</button>
+            <button class="start-btn" id="splashLoadBtn" style="flex:1; max-width:none; background:rgba(255,255,255,0.02); color:var(--text-muted);">📖 读档</button>
+        </div>
+        <div class="action-links">
+            <span id="importBtn">📝 原著导入</span>
+            <span id="customBtn">✏️ 自定义</span>
+        </div>
+        <div class="version-row">
+            <span>v4.1</span>
+            <span>·</span>
+            <span class="api-link" id="splashApiLink">⚙️ API 配置</span>
+            <span>·</span>
+            <span>液态玻璃</span>
+        </div>
+        <div id="opsPanel" style="position:absolute; bottom:4px; right:8px; font-size:10px; color:var(--text-muted); opacity:0.1; cursor:pointer; z-index:999;" title="运维面板（双击打开）">⚙</div>
+    </div>
+
+    <!-- ===== 启动模态框 ===== -->
+    <div class="splash-modal" id="splashModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">📝 原著导入</h3>
+            <div class="sub" id="modalSub">粘贴原著内容，AI 将自动提取角色</div>
+            <textarea id="modalTextarea" placeholder="粘贴你的原著内容..."></textarea>
+            <div class="btn-row">
+                <button class="primary" id="modalActionBtn">🔍 AI 解析</button>
+                <button id="modalCancelBtn">取消</button>
+            </div>
+            <div class="modal-status" id="modalStatus">💡 等待输入...</div>
+            <button class="modal-close" id="modalCloseBtn">✕ 关闭</button>
+        </div>
+    </div>
+
+    <!-- ===== 字体调节面板 ===== -->
+    <div class="font-panel-overlay" id="fontPanelOverlay">
+        <div class="font-panel">
+            <div class="panel-header">
+                <h3>🔤 字体大小</h3>
+                <button class="close-btn" id="fontPanelClose">✕</button>
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>正文</label><span class="value-display" id="fontBodyValue">16px</span></div>
+                <input type="range" id="fontBodyRange" min="14" max="22" value="16" step="1" />
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>标题</label><span class="value-display" id="fontTitleValue">20px</span></div>
+                <input type="range" id="fontTitleRange" min="16" max="28" value="20" step="1" />
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>选项</label><span class="value-display" id="fontOptionValue">14px</span></div>
+                <input type="range" id="fontOptionRange" min="12" max="18" value="14" step="1" />
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>状态栏</label><span class="value-display" id="fontStatusValue">13px</span></div>
+                <input type="range" id="fontStatusRange" min="10" max="16" value="13" step="1" />
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>鱼塘</label><span class="value-display" id="fontFishValue">13px</span></div>
+                <input type="range" id="fontFishRange" min="10" max="16" value="13" step="1" />
+            </div>
+            <div class="font-item">
+                <div class="label-row"><label>辅助文字</label><span class="value-display" id="fontSmallValue">11px</span></div>
+                <input type="range" id="fontSmallRange" min="8" max="14" value="11" step="1" />
+            </div>
+            <div class="panel-footer">
+                <button id="fontResetBtn">↺ 重置</button>
+                <button class="primary" id="fontApplyBtn">✓ 应用</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 主应用 ===== -->
+    <div class="app" id="app">
+        <header class="app-header">
+            <div class="header-left">
+                <span class="brand-icon">✦</span>
+                <span class="brand-text">掠夺 <span class="g">系统</span></span>
+            </div>
+            <div class="header-right">
+                <span class="header-stat"><span>📅</span><span class="num" id="dayDisplay">1</span></span>
+                <span class="header-stat"><span>💎</span><span class="num" id="scoreDisplay">200</span></span>
+                <span class="header-stat"><span>📌</span><span class="num rose" id="phaseDisplay">初入</span></span>
+                <button class="menu-toggle" id="menuToggle">⋯</button>
+            </div>
+            <div class="top-overlay" id="topOverlay">
+                <button class="item" data-action="api"><span class="icon">⚡</span> API 配置 <span class="badge" id="apiBadge">未配置</span></button>
+                <button class="item" data-action="save"><span class="icon">💾</span> 存档</button>
+                <button class="item" data-action="load"><span class="icon">📖</span> 读档</button>
+                <div class="divider"></div>
+                <button class="item" data-action="settings"><span class="icon">⚙️</span> 字体大小</button>
+                <button class="item" data-action="restart"><span class="icon">🔄</span> 重新开始</button>
+            </div>
+        </header>
+
+        <div class="page-container" id="pageContainer">
+            <div class="page active" id="page-reading">
+                <div class="float-stats" id="floatStats">
+                    <span class="stat">❤️ <span class="val gold" id="mainLiking">--</span>%</span>
+                    <span class="div"></span>
+                    <span class="stat">⚡ <span class="val rose" id="rivalAware">--</span>%</span>
+                </div>
+                <div class="chapter-head">
+                    <span class="number" id="chapterNum">序章</span>
+                    <span class="title" id="chapterTitle">等待</span>
+                    <span class="mood" id="chapterMood">🌙 静默</span>
+                </div>
+                <div class="reading-content" id="readingContent"></div>
+                <div class="choice-area" id="choiceArea"><div class="grid" id="choiceGrid"></div></div>
+            </div>
+            <div class="page" id="page-fish">
+                <div class="page-title">🐟 鱼塘 <span class="sub">· 可攻略</span><span class="count" id="fishCount">0 人</span></div>
+                <div class="fish-grid" id="fishGrid"></div>
+            </div>
+            <div class="page" id="page-inventory">
+                <div class="page-title">🎒 背包 <span class="sub">· 道具</span><span class="count" id="invCount">0 件</span></div>
+                <div class="inv-grid" id="invGrid"></div>
+            </div>
+            <div class="page" id="page-status">
+                <div class="page-title">📊 状态 <span class="sub">· 详情</span></div>
+                <div id="statusGrid"></div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-btn active" data-page="reading"><span class="icon">📖</span><span class="label">阅读</span></button>
+            <button class="nav-btn" data-page="fish"><span class="icon">🐟</span><span class="label">鱼塘</span><span class="dot" id="fishDot"></span></button>
+            <button class="nav-btn" data-page="inventory"><span class="icon">🎒</span><span class="label">背包</span><span class="dot" id="invDot"></span></button>
+            <button class="nav-btn" data-page="status"><span class="icon">📊</span><span class="label">状态</span></button>
+            <button class="nav-btn" data-page="theme" id="themeToggleBtn"><span class="icon" id="themeIcon">🌙</span><span class="label">主题</span></button>
+        </nav>
+
+        <div class="api-panel" id="apiPanel">
+            <div class="api-box">
+                <h3>⚡ AI 配置</h3>
+                <div class="sub">填写 API 密钥以启用 AI 剧情生成</div>
+                <div class="field"><label>API 密钥</label><input type="password" id="apiKeyInput" placeholder="sk-..." /></div>
+                <div class="field"><label>API 地址</label><input type="text" id="apiEndpointInput" value="https://api.deepseek.com/v1/chat/completions" /></div>
+                <div class="field"><label>模型名称</label><input type="text" id="apiModelInput" value="deepseek-chat" /></div>
+                <div class="field"><label>测试提示词</label><textarea id="apiTestPrompt">写一段雨夜的场景，100字左右。</textarea></div>
+                <div class="btn-row"><button class="primary" id="apiTestBtn">🔍 测试</button><button id="apiSaveBtn">💾 保存</button></div>
+                <div class="api-status info" id="apiStatus">💡 配置后可用 AI 生成剧情</div>
+                <button class="api-close" id="apiClose">✕ 关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="core.js"></script>
+    <script src="logic.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>
