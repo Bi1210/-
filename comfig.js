@@ -1,53 +1,55 @@
-// input.js — keyboard and touch/swipe input
-// canvas is defined in render.js (loaded before this file)
-// dir, nextDir, phase, start are defined in game.js (loaded after this file)
+// ==========================================================
+// config.js - 游戏配置文件
+// ==========================================================
 
-// ── Keyboard ──────────────────────────────────────────────────────────────
+const CONFIG = {
+    // 存档版本
+    SAVE_VERSION: '4.1',
+    
+    // 故事日志最大条数
+    MAX_STORY_LOG: 100,
+    
+    // 最大选项数
+    MAX_CHOICES: 4,
+    
+    // 默认世界名
+    DEFAULT_WORLD: '无耻之徒',
+    
+    // 好感度阈值
+    LIKING_THRESHOLDS: [0, 15, 30, 45, 60, 80],
+    
+    // 破防阈值
+    AWARE_THRESHOLDS: [20, 40, 60, 80],
+    
+    // 阶段名称
+    PHASE_NAMES: ['初入', '暗涌', '修罗', '收网', '终局'],
+    
+    // 场景类型映射
+    SCENE_TYPES: {
+        daily: '日常',
+        ambiguous: '暧昧',
+        sweet: '心动',
+        rivalry: '对峙',
+        rival_related: '原女主介入',
+        epic: '转折'
+    }
+};
 
-var KEY_MAP = { 37: 'left', 38: 'up', 39: 'right', 40: 'down' };
+// 备用剧情池（AI离线时使用）
+const LOCAL_FALLBACKS = [
+    '你穿过回廊时，沈砚正站在檐下。他看见你，目光在你身上停了不到一秒——随即移开，像什么都没看见。',
+    '楚辞坐在窗台上，手里把玩着一枚铜钱。你走近时，他忽然抬头，嘴角勾起一个似笑非笑的弧度。',
+    '陆怀安在灯下看书，见你进来，合上书页。他没有问你为什么来，只是把对面的椅子拉开了一点。',
+    '林肃在擦拭他的剑，剑刃上映出你的影子。他顿了顿，然后把剑收回了鞘里。',
+    '原女主在花园里浇花，看见你时，她微微一笑。那笑容很得体，但你总觉得哪里不对。',
+    '沈砚在书房里批阅文书，你敲门进去，他头也不抬，只说了两个字："放着。"',
+    '楚辞站在廊下，看见你经过，他忽然吹了一声口哨。你没有回头，但他笑了。',
+    '陆怀安递给你一杯茶，说："尝尝这个。"你喝了一口，味道很淡，但有一种说不出的余韵。',
+    '林肃在院子里练剑，剑风扫过落叶。你站在旁边看了一会儿，他忽然停下来，问你："看够了吗？"',
+    '原女主在窗边梳头，你从窗外经过，她正好偏过头来，目光对上了你的。她没有移开，你也没有。'
+];
 
-document.addEventListener('keydown', function(e) {
-  var action = KEY_MAP[e.keyCode];
-  if (!action) return;
-  e.preventDefault();
-
-  if (phase !== 'running') { start(); return; }
-
-  if (action === 'left'  && dir.x === 0) nextDir = { x: -1, y:  0 };
-  if (action === 'right' && dir.x === 0) nextDir = { x:  1, y:  0 };
-  if (action === 'up'    && dir.y === 0) nextDir = { x:  0, y: -1 };
-  if (action === 'down'  && dir.y === 0) nextDir = { x:  0, y:  1 };
-});
-
-// ── Touch / swipe ─────────────────────────────────────────────────────────
-
-var touchStart = null;
-
-canvas.addEventListener('touchstart', function(e) {
-  e.preventDefault();
-  var t = e.touches[0];
-  touchStart = { x: t.clientX, y: t.clientY };
-}, { passive: false });
-
-canvas.addEventListener('touchend', function(e) {
-  e.preventDefault();
-  if (!touchStart) return;
-
-  var t  = e.changedTouches[0];
-  var dx = t.clientX - touchStart.x;
-  var dy = t.clientY - touchStart.y;
-  touchStart = null;
-
-  if (phase !== 'running') { start(); return; }
-
-  // Ignore taps — require a real swipe
-  if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-
-  if (Math.abs(dx) > Math.abs(dy)) {
-    if (dx > 0 && dir.x === 0) nextDir = { x:  1, y: 0 };
-    if (dx < 0 && dir.x === 0) nextDir = { x: -1, y: 0 };
-  } else {
-    if (dy > 0 && dir.y === 0) nextDir = { x: 0, y:  1 };
-    if (dy < 0 && dir.y === 0) nextDir = { x: 0, y: -1 };
-  }
-}, { passive: false });
+// 导出（用于浏览器环境）
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { CONFIG, LOCAL_FALLBACKS };
+}
